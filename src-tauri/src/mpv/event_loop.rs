@@ -617,11 +617,23 @@ pub(super) fn mpv_event_loop(
                     #[cfg(debug_assertions)]
                     debug!("MPV Event Loop: MPV_EVENT_PLAYBACK_RESTART received.");
 
+                    last_is_paused = false;
+                    is_playing.store(true, Ordering::Relaxed);
                     if notify_start {
                         notify_start = false;
                         emit_event(&app_handle, "file_loaded", ());
                     }
                     emit_event(&app_handle, "mpv-playback-restart", ());
+                    emit_progress(
+                        &app_handle,
+                        last_time_pos,
+                        last_duration,
+                        last_buffered_pos,
+                        true,
+                        last_video_bitrate,
+                        last_is_buffering,
+                        last_download_speed_bps,
+                    );
                     wake_lock_manager.update(true);
                 }
                 mpv_event_id::MPV_EVENT_SEEK => {
